@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - PORT=3001
+    volumes:
+      - webhook-data:/app/prisma
+    networks:
+      - gateway-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_WEBHOOK_BASE_URL: ${VITE_WEBHOOK_BASE_URL:-http://localhost}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - gateway-net
+
+volumes:
+  webhook-data:
+
+networks:
+  gateway-net:
+    external: true
